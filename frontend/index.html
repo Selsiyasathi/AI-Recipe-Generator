@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BiteCraft - AI Recipe Generator</title>
+  <!-- Google Fonts: Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Local Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Background Decorative Glowing Blobs -->
+  <div class="glow-blob blob-1"></div>
+  <div class="glow-blob blob-2"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo">
+        <i class="fa-solid fa-fire-burner logo-icon"></i>
+        <h1>BiteCraft</h1>
+        <span class="badge ai-badge">AI Powered</span>
+      </div>
+      <p class="subtitle">Turn your fridge ingredients into culinary masterpieces instantly.</p>
+      
+      <div class="header-actions">
+        <button id="btnAbout" class="btn-icon-label" title="How it works">
+          <i class="fa-solid fa-circle-info"></i> <span>About</span>
+        </button>
+        <button id="btnToggleFavorites" class="btn-icon-label" title="Saved Favorites">
+          <i class="fa-solid fa-heart"></i> <span>Favorites (<span id="favCount">0</span>)</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace Grid -->
+    <main class="workspace-grid">
+      
+      <!-- Left Column: Input Form -->
+      <section class="control-panel glass-card">
+        <h2 class="section-title"><i class="fa-solid fa-wand-magic-sparkles text-accent"></i> Design Your Meal</h2>
+        
+        <form id="recipeForm" class="recipe-form">
+          <!-- Ingredients Input Area -->
+          <div class="form-group">
+            <label for="ingredientInput">What ingredients do you have?</label>
+            <p class="form-hint">Type an ingredient and press <kbd>Enter</kbd> or <kbd>,</kbd> to add it.</p>
+            
+            <div class="tags-input-container" id="tagsInputContainer">
+              <!-- Dynamically populated tags go here -->
+              <input type="text" id="ingredientInput" placeholder="e.g. rice, tomato, chicken..." autocomplete="off">
+            </div>
+            <div id="validationMessage" class="error-msg hidden">
+              <i class="fa-solid fa-circle-exclamation"></i> Please add at least one ingredient.
+            </div>
+          </div>
+
+          <!-- Filters Row -->
+          <div class="filters-row">
+            <!-- Dietary Preference -->
+            <div class="form-group flex-1">
+              <label for="dietarySelect"><i class="fa-solid fa-leaf text-green"></i> Dietary Preference</label>
+              <div class="custom-select-wrapper">
+                <select id="dietarySelect">
+                  <option value="Any" selected>Any Diet</option>
+                  <option value="Vegetarian">Vegetarian</option>
+                  <option value="Vegan">Vegan</option>
+                  <option value="Non-Vegetarian">Non-Vegetarian</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Cuisine Filter -->
+            <div class="form-group flex-1">
+              <label for="cuisineSelect"><i class="fa-solid fa-globe text-blue"></i> Cuisine Type</label>
+              <div class="custom-select-wrapper">
+                <select id="cuisineSelect">
+                  <option value="Any" selected>Any Cuisine</option>
+                  <option value="Indian">Indian</option>
+                  <option value="Italian">Italian</option>
+                  <option value="Chinese">Chinese</option>
+                  <option value="Mexican">Mexican</option>
+                  <option value="French">French</option>
+                  <option value="Mediterranean">Mediterranean</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" id="btnGenerate" class="btn-primary">
+            <span class="btn-text">Generate Recipe</span>
+            <i class="fa-solid fa-spinner fa-spin btn-spinner hidden"></i>
+          </button>
+        </form>
+      </section>
+
+      <!-- Right Column: Recipe Output Display -->
+      <section class="display-panel">
+        
+        <!-- Welcome / Empty State Card -->
+        <div id="emptyState" class="glass-card flex-center text-center empty-state animate-fade-in">
+          <div class="empty-icon-wrap">
+            <i class="fa-solid fa-utensils"></i>
+          </div>
+          <h3>Hungry for ideas?</h3>
+          <p>Add the ingredients you have on the left, set your preferences, and let our AI craft a personalized step-by-step recipe for you.</p>
+        </div>
+
+        <!-- Skeleton Loader Screen (Generated Recipe Placeholder) -->
+        <div id="recipeSkeleton" class="glass-card skeleton-card hidden">
+          <div class="skeleton-header">
+            <div class="skeleton-bar title-bar loading-pulse"></div>
+            <div class="skeleton-meta-row">
+              <div class="skeleton-badge loading-pulse"></div>
+              <div class="skeleton-badge loading-pulse"></div>
+              <div class="skeleton-badge loading-pulse"></div>
+            </div>
+          </div>
+          <div class="skeleton-body">
+            <div class="skeleton-bar line loading-pulse"></div>
+            <div class="skeleton-bar line loading-pulse" style="width: 85%;"></div>
+            <div class="skeleton-bar line loading-pulse" style="width: 90%;"></div>
+            <div class="skeleton-spacer"></div>
+            <div class="skeleton-subheading loading-pulse"></div>
+            <div class="skeleton-bar bullet loading-pulse"></div>
+            <div class="skeleton-bar bullet loading-pulse"></div>
+            <div class="skeleton-bar bullet loading-pulse"></div>
+            <div class="skeleton-spacer"></div>
+            <div class="skeleton-subheading loading-pulse"></div>
+            <div class="skeleton-bar step loading-pulse"></div>
+            <div class="skeleton-bar step loading-pulse" style="width: 95%;"></div>
+          </div>
+        </div>
+
+        <!-- Generated Recipe Content Card -->
+        <article id="recipeCard" class="glass-card recipe-card hidden animate-fade-in">
+          
+          <!-- Download Target Wrapper (for html2pdf rendering) -->
+          <div id="pdfPrintArea">
+            <header class="recipe-card-header">
+              <div class="recipe-meta-badges">
+                <span id="recipeDietBadge" class="badge badge-diet">Dietary</span>
+                <span id="recipeCuisineBadge" class="badge badge-cuisine">Cuisine</span>
+                <span class="badge badge-time"><i class="fa-regular fa-clock"></i> <span id="recipeTimeText">Time</span></span>
+              </div>
+              <h2 id="recipeTitle">Recipe Name</h2>
+              <div class="divider"></div>
+            </header>
+
+            <div class="recipe-content-grid">
+              <!-- Recipe Ingredients Checklist -->
+              <div class="recipe-ingredients-wrap">
+                <h3><i class="fa-solid fa-basket-shopping text-accent"></i> Ingredients</h3>
+                <p class="section-hint">Check off what you have ready:</p>
+                <ul id="recipeIngredientsList" class="checklist-ul">
+                  <!-- JS inserts ingredients here -->
+                </ul>
+              </div>
+
+              <!-- Recipe Instructions Steps -->
+              <div class="recipe-instructions-wrap">
+                <h3><i class="fa-solid fa-kitchen-knife text-accent"></i> Cooking Steps</h3>
+                <ol id="recipeInstructionsList" class="steps-ol">
+                  <!-- JS inserts steps here -->
+                </ol>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card Actions (Save, Download, Share) -->
+          <footer class="recipe-card-actions">
+            <button id="btnSaveFavorite" class="btn-secondary btn-favorite">
+              <i class="fa-regular fa-heart icon-heart"></i>
+              <span>Save Favorite</span>
+            </button>
+            <button id="btnDownloadPDF" class="btn-secondary">
+              <i class="fa-solid fa-file-pdf text-red"></i>
+              <span>Download PDF</span>
+            </button>
+            <button id="btnShareRecipe" class="btn-secondary">
+              <i class="fa-solid fa-share-nodes text-blue"></i>
+              <span>Share Recipe</span>
+            </button>
+          </footer>
+        </article>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- Drawer: Saved Favorites Drawer -->
+  <aside id="favoritesDrawer" class="favorites-drawer">
+    <div class="drawer-header">
+      <h3><i class="fa-solid fa-heart text-accent"></i> Saved Favorites</h3>
+      <button id="btnCloseDrawer" class="btn-close-drawer" title="Close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="drawer-content">
+      <div id="favoritesEmptyState" class="favorites-empty-state">
+        <i class="fa-regular fa-bookmark"></i>
+        <p>No favorites saved yet. Generate recipes and save them here!</p>
+      </div>
+      <ul id="favoritesList" class="favorites-list-ul">
+        <!-- Dynamically loaded list of favorites -->
+      </ul>
+    </div>
+  </aside>
+  <div id="drawerOverlay" class="drawer-overlay"></div>
+
+  <!-- Modal: About Section -->
+  <dialog id="aboutModal" class="about-modal glass-card">
+    <div class="modal-header">
+      <h2><i class="fa-solid fa-fire-burner text-accent"></i> About BiteCraft</h2>
+      <button id="btnCloseAbout" class="btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <p><strong>BiteCraft</strong> is an intelligent kitchen assistant designed to reduce food waste and inspire creativity. It allows you to enter the ingredients you have left in your kitchen and immediately generates beautiful, delicious recipes structured for home cooking.</p>
+      
+      <h3>How It Works:</h3>
+      <ol>
+        <li><strong>Analyze Ingredients:</strong> The system collects your ingredients, dietary choices, and cuisine choices.</li>
+        <li><strong>AI Crafting:</strong> We format your criteria and send a structured instructions request to the Google Gemini model.</li>
+        <li><strong>Smart Fallback:</strong> If no API key is specified in the environment, BiteCraft automatically switches to a high-quality rule-based matching algorithm to ensure you still get excellent, structured cooking inspiration instantly.</li>
+        <li><strong>Cuisine Tuning:</strong> Custom filters let you shape the recipe into Indian curries, Italian pasta, Chinese stir-fries, and more.</li>
+      </ol>
+
+      <div class="about-tip">
+        <i class="fa-solid fa-lightbulb text-yellow"></i>
+        <p><strong>Pro-tip:</strong> You can download recipes as print-ready PDFs and check off ingredients in real-time as you cook to keep your workstation clean and organized.</p>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- External Library CDNs -->
+  <!-- html2pdf bundle (includes jsPDF and html2canvas) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <!-- canvas-confetti for saved celebratory animation -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- Client JavaScript -->
+  <script src="app.js"></script>
+</body>
+</html>
